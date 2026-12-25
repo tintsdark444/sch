@@ -1,5 +1,5 @@
 // My shifts: the next shift, and the week as tiles. Coral = working, gray = off. Same look as the Gym Tracker widget.
-const PAGE = "https://claude.ai/artifact/1kpMRBFFsJo5ehoHnhCZSh";   // the page where schedules are uploaded
+const PAGE = "https://tintsdark444.github.io/sch/";   // the website where schedules are uploaded
 const CORAL = "#FF6B4F", INK = "#F3F4F6", CELL = "#23252B", GROUND = "#0B0C0E", HOUR = 3600000;
 
 // dates, from start.js as they are

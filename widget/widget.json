@@ -1,4 +1,31 @@
-{"skill": "fdf2773c.93a9a764", "harness": "1.1", "name": "My Shifts", "prompt": "Turn my work shifts page into a widget: show my next shift and my shifts for the week, in the same style and colors as my gym widget.", "feed": true,
-"look": {"level": 3, "style": "Date tiles", "idea": "When I work next, and which days", "hero": "Start time of the next shift", "archetype": "tiles", "palette": "near-black, coral, off-white, as the Gym Tracker widget", "type": "default, bold hero"},
-"hosts": [], "location": false, "settings": [], "connector": null,
-"updates": [{"kind": "chat", "origin": "inferred"}, {"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "fdf2773c.f7b8462f",
+ "harness": "1.1",
+ "name": "My Shifts",
+ "prompt": "Turn my work shifts page into a widget: show my next shift and my shifts for the week, in the same style and colors as my gym widget.",
+ "feed": true,
+ "look": {
+  "level": 3,
+  "style": "Date tiles",
+  "idea": "When I work next, and which days",
+  "hero": "Start time of the next shift",
+  "archetype": "tiles",
+  "palette": "near-black, coral, off-white, as the Gym Tracker widget",
+  "type": "default, bold hero"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "chat",
+   "origin": "inferred"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
