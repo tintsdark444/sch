@@ -1,0 +1,25 @@
+// node --test tests/logic.js : checks the date and time logic inside web/index.html
+const fs=require('fs'),vm=require('vm'),A=require('assert'),t=require('node:test');
+const src=fs.readFileSync(__dirname+'/../web/index.html','utf8').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
+const L=vm.runInNewContext(src+';({resolveDates,readAnswer,nextShift,until,len,time,weekOf,add,prompt})');
+const eq=(a,b)=>A.deepEqual(JSON.parse(JSON.stringify(a)),b),T='2026-12-25';
+const W=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const c=(weekday,day,month,year)=>({weekday,day,month,year});
+t('printed dates',()=>{const r=L.resolveDates(W.map((w,i)=>c(w,21+i,12)),T);eq([r.dates[0],r.dates[6],r.guessed,r.mismatch],['2026-12-21','2026-12-27',false,false])});
+t('crosses new year',()=>{const r=L.resolveDates(W.map((w,i)=>i<4?c(w,28+i,12):c(w,i-3,1)),T);eq([r.dates[0],r.dates[6],r.mismatch],['2026-12-28','2027-01-03',false])});
+t('day numbers only, over a month end',()=>eq(L.resolveDates([c('Wed',30),c('Thu',31),c('Fri',1)],T).dates,['2026-12-30','2026-12-31','2027-01-01']));
+t('day and month swapped by the reader',()=>eq(L.resolveDates(W.map((w,i)=>c(w,1,4+i,2027)),T).dates[0],'2027-01-04'));
+t('one misread weekday does not move the week',()=>eq(L.resolveDates(W.map((w,i)=>c(i==2?'Thu':w,21+i,12)),T).dates[2],'2026-12-23'));
+t('weekdays only is a guess nearby',()=>{const r=L.resolveDates(W.map(w=>c(w)),T);eq([r.dates[0],r.guessed],['2026-12-28',true])});
+t('two weeks of weekdays stay in order',()=>eq(L.resolveDates([...W,...W].map(w=>c(w)),T).dates[13],'2027-01-10'));
+t('skipped weekend',()=>eq(L.resolveDates([c('Fri',18,12),c('Mon',21,12)],T).dates,['2026-12-18','2026-12-21']));
+t('hours',()=>{eq(L.len({start:'09:00',end:'17:30'}),510);eq(L.len({start:'22:00',end:'06:00'}),480);eq(L.len({start:'07:00',end:'07:00'}),1440);eq(L.len({start:'17:00',end:''}),0)});
+t('time cleanup',()=>eq(['9:00','24:00','25:00','5pm',null].map(L.time),['09:00','00:00','','','']));
+t('team schedule, no name: asks',()=>{const r=L.readAnswer({people:['Ana','Ben'],row:null,days:[{weekday:'Mon',shifts:[]}]},'',T);eq([r.kind,r.people],['pick',['Ana','Ben']])});
+t('team schedule, name not matched: asks',()=>eq(L.readAnswer({people:['Ana','Ben'],row:null,days:[{weekday:'Mon',shifts:[]}]},'Cy',T).kind,'pick'));
+t('junk answers',()=>{for(const j of[null,[],'x',{days:'no'}])eq(L.readAnswer(j,'',T).kind,'none')});
+t('unknown code is flagged',()=>{const r=L.readAnswer({people:['Ana'],row:'Ana',days:[{weekday:'Mon',day:21,month:12,shifts:[{start:null,end:null,label:'D'}]}]},'',T);eq([r.days[0].unsure,r.days[0].shifts[0].label],[true,'D'])});
+t('split shift stays on one day, sorted',()=>eq(L.readAnswer({people:[],days:[{weekday:'Mon',day:21,month:12,shifts:[{start:'17:00',end:'21:00'},{start:'9:00',end:'12:00'}]}]},'',T).days[0].shifts.map(s=>s.start),['09:00','17:00']));
+t('next shift, and overnight still on',()=>{const d=[{date:'2026-12-24',shifts:[{start:'22:00',end:'06:00'}]},{date:'2026-12-26',shifts:[{start:'09:00',end:'17:00'}]}];
+  eq([L.nextShift(d,new Date(2026,11,25,3)).on,L.nextShift(d,new Date(2026,11,25,7)).date,L.nextShift(d,new Date(2026,11,27))],[true,'2026-12-26',null])});
+t('week start',()=>eq([L.weekOf(T,1),L.weekOf(T,0),L.weekOf('2026-12-27',1)],['2026-12-21','2026-12-20','2026-12-21']));
